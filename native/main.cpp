@@ -29,6 +29,7 @@
 #include <vector>
 
 #include "WebView2.h"
+#include "powershell_output.h"
 
 #define DEFINE_HANDLER(NAME, IFACE, A1, A2)                                       \
   template <typename Lambda>                                                      \
@@ -374,7 +375,9 @@ struct PsResult {
 
 static PsResult RunPowerShellEncoded(const std::wstring& script, DWORD timeoutMs = 45000) {
   PsResult res;
-  std::wstring full = L"[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)\r\n"
+  std::wstring full = L"$ProgressPreference = 'SilentlyContinue'; $InformationPreference = 'SilentlyContinue'; $WarningPreference = 'SilentlyContinue'; \r\n"
+                      L"[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)\r\n"
+                      L"$OutputEncoding = [System.Text.UTF8Encoding]::new($false)\r\n"
                       L"$ErrorActionPreference = 'Stop'\r\n" + script;
   const unsigned char* raw = reinterpret_cast<const unsigned char*>(full.data());
   std::string b64 = Base64Encode(raw, full.size() * sizeof(wchar_t));
@@ -385,15 +388,26 @@ static PsResult RunPowerShellEncoded(const std::wstring& script, DWORD timeoutMs
   sa.bInheritHandle = TRUE;
 
   HANDLE hRead = nullptr, hWrite = nullptr;
-  if (!CreatePipe(&hRead, &hWrite, &sa, 0)) return res;
+  HANDLE hErrRead = nullptr, hErrWrite = nullptr;
+  if (!CreatePipe(&hRead, &hWrite, &sa, 0)) {
+    res.output = "PowerShell을 실행하지 못했습니다.";
+    return res;
+  }
+  if (!CreatePipe(&hErrRead, &hErrWrite, &sa, 0)) {
+    CloseHandle(hRead);
+    CloseHandle(hWrite);
+    res.output = "PowerShell을 실행하지 못했습니다.";
+    return res;
+  }
   SetHandleInformation(hRead, HANDLE_FLAG_INHERIT, 0);
+  SetHandleInformation(hErrRead, HANDLE_FLAG_INHERIT, 0);
 
   STARTUPINFOW si = {};
   si.cb = sizeof(si);
   si.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
   si.wShowWindow = SW_HIDE;
   si.hStdOutput = hWrite;
-  si.hStdError = hWrite;
+  si.hStdError = hErrWrite;
 
   PROCESS_INFORMATION pi = {};
   std::vector<wchar_t> cmdBuf(cmd.begin(), cmd.end());
@@ -402,25 +416,32 @@ static PsResult RunPowerShellEncoded(const std::wstring& script, DWORD timeoutMs
   BOOL created = CreateProcessW(nullptr, cmdBuf.data(), nullptr, nullptr, TRUE,
                                 CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
   CloseHandle(hWrite);
+  CloseHandle(hErrWrite);
   if (!created) {
     CloseHandle(hRead);
+    CloseHandle(hErrRead);
     res.output = "PowerShell을 실행하지 못했습니다.";
     return res;
   }
 
   res.launched = true;
-  std::string out;
-  std::thread reader([hRead, &out]() {
+  std::string out, err;
+  auto readPipe = [](HANDLE h, std::string* dest) {
     char buf[4096];
     DWORD got = 0;
-    while (ReadFile(hRead, buf, sizeof(buf), &got, nullptr) && got > 0) {
-      if (out.size() < 512 * 1024) out.append(buf, got);
+    while (ReadFile(h, buf, sizeof(buf), &got, nullptr) && got > 0) {
+      const size_t limit = 512 * 1024;
+      if (dest->size() < limit) dest->append(buf, std::min(static_cast<size_t>(got), limit - dest->size()));
     }
-  });
+  };
+  std::thread reader(readPipe, hRead, &out);
+  std::thread errReader(readPipe, hErrRead, &err);
 
   DWORD wait = WaitForSingleObject(pi.hProcess, timeoutMs);
-  if (wait == WAIT_TIMEOUT) {
+  bool timedOut = wait == WAIT_TIMEOUT;
+  if (timedOut) {
     TerminateProcess(pi.hProcess, 124);
+    WaitForSingleObject(pi.hProcess, 2000);
     res.exitCode = 124;
   } else {
     GetExitCodeProcess(pi.hProcess, &res.exitCode);
@@ -428,10 +449,11 @@ static PsResult RunPowerShellEncoded(const std::wstring& script, DWORD timeoutMs
   CloseHandle(pi.hThread);
   CloseHandle(pi.hProcess);
   if (reader.joinable()) reader.join();
+  if (errReader.joinable()) errReader.join();
   CloseHandle(hRead);
+  CloseHandle(hErrRead);
 
-  while (!out.empty() && (out.back() == '\r' || out.back() == '\n' || out.back() == ' ')) out.pop_back();
-  res.output = out;
+  res.output = selectPsOutput(timedOut, res.exitCode, out, err);
   return res;
 }
 
@@ -656,14 +678,95 @@ static std::string HandleActionSync(const std::string& id, const std::string& ac
   if (action == "checkReadiness") {
     // Strictly READ-ONLY security & network readiness check (NEVER modifies auto-lock or AC monitor timeout!)
     std::wstring ps =
-        L"$up = @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' })\r\n"
+        L"$up = @()\r\n"
+        L"try { $up = @(Get-NetAdapter -ErrorAction Stop | Where-Object { $_.Status -eq 'Up' }) } catch {}\r\n"
         L"$nicText = if ($up.Count -gt 0) { ($up | ForEach-Object { $_.Name }) -join ', ' } else { '연결된 어댑터 없음' }\r\n"
-        L"$fw = @(Get-NetFirewallProfile -ErrorAction SilentlyContinue | Where-Object { $_.Enabled -eq $true } | Select-Object -ExpandProperty Name)\r\n"
-        L"$fwText = if ($fw.Count -gt 0) { '활성 (' + ($fw -join ', ') + ')' } else { '확인 필요' }\r\n"
-        L"$def = try { (Get-MpComputerStatus -ErrorAction Stop).RealTimeProtectionEnabled } catch { $null }\r\n"
-        L"$defText = if ($def -eq $true) { '실시간 보호 활성' } elseif ($def -eq $false) { '비활성 (점검 필요)' } else { '타사 백신 또는 확인 불가' }\r\n"
-        L"$ss = Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -ErrorAction SilentlyContinue\r\n"
-        L"$lockText = if ($ss.ScreenSaverIsSecure -eq '1') { '화면 보호기 잠금 설정됨 (읽기 전용 확인)' } else { 'Windows 전원·잠금 정책 유지 중 (변경 안 함)' }\r\n"
+        L"function ConvertTo-SecurityState($v) {\r\n"
+        L"  if ($null -eq $v) { return $null }\r\n"
+        L"  switch -Regex ($v.ToString().Trim()) {\r\n"
+        L"    '^(True|1|ON|켜기|켜짐|사용)$' { return $true }\r\n"
+        L"    '^(False|0|OFF|끄기|꺼짐|사용 안 함)$' { return $false }\r\n"
+        L"  }\r\n"
+        L"  return $null\r\n"
+        L"}\r\n"
+        L"$fwNames = @('Domain','Private','Public')\r\n"
+        L"$fwState = @{ Domain=$null; Private=$null; Public=$null }\r\n"
+        L"try {\r\n"
+        L"  foreach ($p in @(Get-NetFirewallProfile -PolicyStore ActiveStore -ErrorAction Stop)) {\r\n"
+        L"    if ($null -ne $p -and $fwNames -contains [string]$p.Name) { $fwState[[string]$p.Name] = ConvertTo-SecurityState $p.Enabled }\r\n"
+        L"  }\r\n"
+        L"} catch {}\r\n"
+        L"if (@($fwNames | Where-Object { $null -eq $fwState[$_] }).Count -gt 0) {\r\n"
+        L"  try {\r\n"
+        L"    $policy = New-Object -ComObject HNetCfg.FwPolicy2\r\n"
+        L"    $ids = @{ Domain=1; Private=2; Public=4 }\r\n"
+        L"    foreach ($n in $fwNames) {\r\n"
+        L"      if ($null -eq $fwState[$n]) { $fwState[$n] = ConvertTo-SecurityState ($policy.FirewallEnabled($ids[$n])) }\r\n"
+        L"    }\r\n"
+        L"  } catch {}\r\n"
+        L"}\r\n"
+        L"if (@($fwNames | Where-Object { $null -eq $fwState[$_] }).Count -gt 0) {\r\n"
+        L"  try {\r\n"
+        L"    $oldEncoding = [Console]::OutputEncoding\r\n"
+        L"    try {\r\n"
+        L"      [Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding([System.Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)\r\n"
+        L"    } catch {}\r\n"
+        L"    $netshLines = @(& netsh.exe advfirewall show allprofiles state 2>$null)\r\n"
+        L"    [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)\r\n"
+        L"    $current = $null\r\n"
+        L"    foreach ($line in $netshLines) {\r\n"
+        L"      $l = [string]$line\r\n"
+        L"      if ($l -match 'Domain|도메인') { $current='Domain'; continue }\r\n"
+        L"      if ($l -match 'Private|개인|프라이빗') { $current='Private'; continue }\r\n"
+        L"      if ($l -match 'Public|공용|공개') { $current='Public'; continue }\r\n"
+        L"      if ($null -ne $current -and $l -match '^\\s*(State|상태)\\s+(.+?)\\s*$') {\r\n"
+        L"        if ($null -eq $fwState[$current]) { $fwState[$current] = ConvertTo-SecurityState $Matches[2] }\r\n"
+        L"      }\r\n"
+        L"    }\r\n"
+        L"  } catch {}\r\n"
+        L"  [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)\r\n"
+        L"}\r\n"
+        L"if (@($fwNames | Where-Object { $null -eq $fwState[$_] }).Count -gt 0) {\r\n"
+        L"  try {\r\n"
+        L"    foreach ($p in @(Get-NetFirewallProfile -ErrorAction Stop)) {\r\n"
+        L"      if ($null -ne $p -and $fwNames -contains [string]$p.Name -and $null -eq $fwState[[string]$p.Name]) {\r\n"
+        L"        $fwState[[string]$p.Name] = ConvertTo-SecurityState $p.Enabled\r\n"
+        L"      }\r\n"
+        L"    }\r\n"
+        L"  } catch {}\r\n"
+        L"}\r\n"
+        L"$fwOn = @($fwNames | Where-Object { $fwState[$_] -eq $true })\r\n"
+        L"$fwOff = @($fwNames | Where-Object { $null -ne $fwState[$_] -and $fwState[$_] -eq $false })\r\n"
+        L"$fwUnknown = @($fwNames | Where-Object { $null -eq $fwState[$_] })\r\n"
+        L"$fwParts = @()\r\n"
+        L"if ($fwOn.Count -gt 0) { $fwParts += '활성 (' + ($fwOn -join ', ') + ')' }\r\n"
+        L"if ($fwOff.Count -gt 0) { $fwParts += '비활성 (' + ($fwOff -join ', ') + ')' }\r\n"
+        L"if ($fwUnknown.Count -gt 0) {\r\n"
+        L"  if ($fwParts.Count -eq 0) { $fwParts += '확인 필요' } else { $fwParts += '확인 필요 (' + ($fwUnknown -join ', ') + ')' }\r\n"
+        L"}\r\n"
+        L"$fwText = $fwParts -join ' / '\r\n"
+        L"$def = $null\r\n"
+        L"try { $def = ConvertTo-SecurityState ((Get-MpComputerStatus -ErrorAction Stop).RealTimeProtectionEnabled) } catch {}\r\n"
+        L"$defText = ''\r\n"
+        L"if ($def -eq $true) {\r\n"
+        L"  $defText = '실시간 보호 활성'\r\n"
+        L"} else {\r\n"
+        L"  $avActive = @()\r\n"
+        L"  $avSeen = $false\r\n"
+        L"  try {\r\n"
+        L"    foreach ($av in @(Get-CimInstance -Namespace 'root/SecurityCenter2' -ClassName AntiVirusProduct -ErrorAction Stop)) {\r\n"
+        L"      if ($null -eq $av -or $null -eq $av.productState) { continue }\r\n"
+        L"      $avSeen = $true\r\n"
+        L"      if (([uint32]$av.productState -band 0xF000) -eq 0x1000) { $avActive += [string]$av.displayName }\r\n"
+        L"    }\r\n"
+        L"  } catch {}\r\n"
+        L"  if ($avActive.Count -gt 0) { $defText = '실시간 보호 활성 (' + (($avActive | Select-Object -Unique) -join ', ') + ')' }\r\n"
+        L"  elseif ($null -ne $def -or $avSeen) { $defText = '비활성 (점검 필요)' }\r\n"
+        L"  else { $defText = '확인 불가 (점검 필요)' }\r\n"
+        L"}\r\n"
+        L"$ss = $null\r\n"
+        L"try { $ss = Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -ErrorAction Stop } catch {}\r\n"
+        L"$lockText = if ($null -ne $ss -and $ss.ScreenSaverIsSecure -eq '1') { '화면 보호기 잠금 설정됨 (읽기 전용 확인)' } else { 'Windows 전원·잠금 정책 유지 중 (변경 안 함)' }\r\n"
         L"Write-Output ('• 네트워크 연결: ' + $nicText)\r\n"
         L"Write-Output ('• Windows 방화벽: ' + $fwText)\r\n"
         L"Write-Output ('• 백신 실시간 보호: ' + $defText)\r\n"
@@ -711,8 +814,12 @@ static std::string HandleActionSync(const std::string& id, const std::string& ac
         L"$obj | ConvertTo-Json -Depth 4 -Compress\r\n";
 
     PsResult r = RunPowerShellEncoded(ps, 30000);
-    if (r.exitCode == 0 && !r.output.empty() && r.output.front() == '{') {
-      return "{\"id\":\"" + JsonEscape(id) + "\"," + r.output.substr(1);
+    if (r.exitCode == 0) {
+      std::string json = extractPsJson(r.output);
+      if (!json.empty()) {
+        return "{\"id\":\"" + JsonEscape(id) + "\"," + json.substr(1);
+      }
+      return MakeErrJson(id, "자가진단 결과를 읽지 못했습니다. 다시 시도해 주세요.");
     }
     return MakeErrJson(id, r.output.empty() ? "자가진단 실행에 실패했습니다." : r.output);
   }
