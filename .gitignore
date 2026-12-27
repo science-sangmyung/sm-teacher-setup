@@ -1,0 +1,4 @@
+out/
+native/*.res
+native/WebView2Loader.dll
+.wine-smoke/

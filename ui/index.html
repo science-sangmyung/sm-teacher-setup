@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>상명고 교사 PC 통합 설정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root {
+    --bg-canvas: #F5F5F7;
+    --bg-sidebar: #EBEBF0;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F2F2F7;
+    --bg-hover: rgba(0, 0, 0, 0.04);
+    --bg-active: rgba(0, 113, 227, 0.11);
+    --border-hairline: rgba(0, 0, 0, 0.065);
+    --border-strong: rgba(0, 0, 0, 0.12);
+    --text-primary: #1D1D1F;
+    --text-secondary: #6E6E73;
+    --text-tertiary: #8E8E93;
+    --apple-blue: #0071E3;
+    --apple-blue-hover: #0077ED;
+    --apple-green: #34C759;
+    --apple-green-bg: rgba(52, 199, 89, 0.12);
+    --apple-green-text: #1B7A34;
+    --apple-amber: #FF9F0A;
+    --apple-amber-bg: rgba(255, 159, 10, 0.13);
+    --apple-amber-text: #9A5B00;
+    --apple-red: #FF3B30;
+    --apple-red-bg: rgba(255, 59, 48, 0.11);
+    --apple-red-text: #C41E15;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 20px rgba(0, 0, 0, 0.035);
+    --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.06);
+    --radius-card: 18px;
+    --radius-inner: 12px;
+    --radius-pill: 999px;
+    --font-sans: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 14px;
+    line-height: 1.48;
+    user-select: none;
+  }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* App Shell */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 244px 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px 16px;
+    gap: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 8px;
+  }
+
+  .brand-emblem {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 4px;
+  }
+
+  .brand-emblem img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .brand-text h1 {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  .brand-text span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-top: 1px;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 9px 11px;
+    border: none;
+    background: transparent;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    text-align: left;
+    transition: background 160ms cubic-bezier(0.2, 0.8, 0.2, 1), color 160ms ease;
+  }
+
+  .nav-item:hover {
+    background: rgba(0, 0, 0, 0.045);
+  }
+
+  .nav-item.active {
+    background: var(--apple-blue);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 113, 227, 0.24);
+  }
+
+  .nav-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #FFFFFF;
+  }
+
+  .nav-icon svg { width: 15px; height: 15px; stroke-width: 2.1; }
+  .nav-icon.blue { background: linear-gradient(180deg, #1E90FF 0%, #0071E3 100%); }
+  .nav-icon.indigo { background: linear-gradient(180deg, #7270F0 0%, #5856D6 100%); }
+  .nav-icon.green { background: linear-gradient(180deg, #4CD964 0%, #28B446 100%); }
+  .nav-icon.orange { background: linear-gradient(180deg, #FFB340 0%, #FF9500 100%); }
+
+  .nav-item.active .nav-icon {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  /* Sidebar Footer */
+  .sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .sync-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--border-hairline);
+    border-radius: 11px;
+    font-size: 12px;
+  }
+
+  .sync-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--apple-green);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.18);
+  }
+
+  .status-dot.loading { background: var(--apple-amber); box-shadow: 0 0 0 3px rgba(255, 159, 10, 0.2); }
+  .status-dot.error { background: var(--apple-red); box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.18); }
+
+  .sync-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .icon-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover { background: rgba(0, 0, 0, 0.06); color: var(--text-primary); }
+  .icon-btn svg { width: 15px; height: 15px; }
+
+  .sidebar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    font-size: 11.5px;
+    color: var(--text-tertiary);
+  }
+
+  /* Main Area */
+  .main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg-canvas);
+  }
+
+  .main-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 26px 32px 18px;
+  }
+
+  .main-scroll::-webkit-scrollbar { width: 8px; }
+  .main-scroll::-webkit-scrollbar-track { background: transparent; }
+  .main-scroll::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.14); border-radius: 8px; border: 2px solid var(--bg-canvas); }
+  .main-scroll::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.24); }
+
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 16px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .page-subtitle {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin-top: 5px;
+    letter-spacing: -0.01em;
+  }
+
+  .tab-panel { display: none; animation: fadeIn 180ms ease; }
+  .tab-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 20px;
+  }
+
+  .card + .card { margin-top: 16px; }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .card-desc {
+    font-size: 12.8px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    border: none;
+    font-family: inherit;
+    font-size: 13.2px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: all 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    white-space: nowrap;
+  }
+
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--apple-blue);
+    color: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 113, 227, 0.25);
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--apple-blue-hover); }
+
+  .btn-secondary {
+    background: #E8E8ED;
+    color: var(--text-primary);
+  }
+  .btn-secondary:hover:not(:disabled) { background: #DDDDE3; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--apple-blue);
+    padding: 0 10px;
+  }
+  .btn-ghost:hover:not(:disabled) { background: var(--bg-active); }
+
+  .btn-sm { height: 31px; padding: 0 13px; font-size: 12.5px; }
+
+  /* Inputs */
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrap svg {
+    position: absolute;
+    left: 12px;
+    width: 15px;
+    height: 15px;
+    color: var(--text-tertiary);
+    pointer-events: none;
+  }
+
+  .input {
+    width: 100%;
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 11px;
+    border: 1px solid var(--border-strong);
+    background: #FAFAFC;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    user-select: text;
+  }
+
+  .input.has-icon { padding-left: 36px; }
+
+  .input:focus {
+    background: #FFFFFF;
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.14);
+  }
+
+  /* Callout Banners */
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    font-size: 12.8px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .banner-amber {
+    background: var(--apple-amber-bg);
+    color: var(--apple-amber-text);
+    border: 1px solid rgba(255, 159, 10, 0.24);
+  }
+
+  .banner-green {
+    background: var(--apple-green-bg);
+    color: var(--apple-green-text);
+    border: 1px solid rgba(52, 199, 89, 0.24);
+  }
+
+  .banner-red {
+    background: var(--apple-red-bg);
+    color: var(--apple-red-text);
+    border: 1px solid rgba(255, 59, 48, 0.22);
+  }
+
+  .banner-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .banner strong { font-weight: 700; display: block; margin-bottom: 2px; }
+
+  /* Tab 1: Split Teacher Layout */
+  .ip-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .teacher-list-card {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 492px;
+  }
+
+  .teacher-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-right: 2px;
+  }
+
+  .teacher-list::-webkit-scrollbar { width: 6px; }
+  .teacher-list::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.14); border-radius: 6px; }
+
+  .teacher-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    transition: background 140ms ease;
+    width: 100%;
+  }
+
+  .teacher-row:hover { background: var(--bg-subtle); }
+  .teacher-row.selected { background: var(--bg-active); }
+
+  .teacher-row-name {
+    font-size: 13.8px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .teacher-row-dept {
+    font-size: 11.8px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+  }
+
+  .ip-chip {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--apple-blue);
+    background: rgba(0, 113, 227, 0.08);
+    padding: 3px 8px;
+    border-radius: 7px;
+  }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+
+  .kv-box {
+    background: var(--bg-subtle);
+    border-radius: var(--radius-inner);
+    padding: 11px 14px;
+    border: 1px solid rgba(0, 0, 0, 0.035);
+  }
+
+  .kv-label {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .kv-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 3px;
+    letter-spacing: -0.01em;
+  }
+
+  .verify-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .phone-input {
+    width: 170px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+  }
+
+  .result-log {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    user-select: text;
+    display: none;
+  }
+  .result-log.visible { display: block; }
+
+  /* Tab 2: Printers */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .pill-group {
+    display: inline-flex;
+    background: #E5E5EA;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+
+  .seg-btn.active {
+    background: #FFFFFF;
+    color: var(--text-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
+  }
+
+  .printer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .printer-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+
+  .printer-card:hover {
+    border-color: rgba(0, 113, 227, 0.25);
+  }
+
+  .printer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .printer-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .printer-dept {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .printer-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Tab 3: New Teacher Settings List */
+  .shortcut-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .shortcut-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--bg-subtle);
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .ios-list {
+    border-radius: 14px;
+    border: 1px solid var(--border-hairline);
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+
+  .ios-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .ios-row:last-child { border-bottom: none; }
+
+  .ios-row-title {
+    font-size: 13.8px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .ios-row-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* Tab 4: Diagnostics */
+  .diag-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .diag-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    padding: 15px 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .diag-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .diag-label {
+    font-size: 12.2px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2.5px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .badge-neutral { background: #E5E5EA; color: var(--text-secondary); }
+  .badge-ok { background: var(--apple-green-bg); color: var(--apple-green-text); }
+  .badge-warn { background: var(--apple-amber-bg); color: var(--apple-amber-text); }
+  .badge-err { background: var(--apple-red-bg); color: var(--apple-red-text); }
+
+  .diag-val {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+    word-break: break-all;
+  }
+
+  .diag-sub {
+    font-size: 11.8px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* Footer (centered powered by 자연과학부 badge) */
+  .app-footer {
+    flex-shrink: 0;
+    padding: 9px 24px 10px;
+    border-top: 1px solid var(--border-hairline);
+    background: rgba(245, 245, 247, 0.92);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .credit-line {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    letter-spacing: -0.01em;
+  }
+
+  .pw-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    letter-spacing: -0.01em;
+  }
+  .pw-badge-pill img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    display: block;
+  }
+  .pw-badge-pill b {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: var(--shadow-modal);
+    padding: 22px 24px;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .modal-field { margin: 14px 0; }
+  .modal-field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 54px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(29, 29, 31, 0.92);
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 200;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-tertiary);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-emblem">
+        <img src="data:image/png;base64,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" alt="상명고등학교 교표" />
+      </div>
+      <div class="brand-text">
+        <h1>상명고 PC 통합 설정</h1>
+        <span>교사용 유틸리티 · v1.0</span>
+      </div>
+    </div>
+
+    <nav class="nav-list" aria-label="기능 메뉴">
+      <button class="nav-item active" data-tab="ip">
+        <span class="nav-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M6 20h12"/><path d="M12 16v4"/></svg>
+        </span>
+        교사 IP 자동설정
+      </button>
+      <button class="nav-item" data-tab="printer">
+        <span class="nav-icon indigo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </span>
+        프린터 자동설정
+      </button>
+      <button class="nav-item" data-tab="newbie">
+        <span class="nav-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+        </span>
+        전입·신규 초기설정
+      </button>
+      <button class="nav-item" data-tab="diag">
+        <span class="nav-icon orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </span>
+        PC 자가진단 · 복구
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sync-pill">
+        <div class="sync-left">
+          <span class="status-dot loading" id="syncDot"></span>
+          <span class="sync-label" id="syncLabel">실시간 시트 불러오는 중…</span>
+        </div>
+        <button class="icon-btn" id="btnRefresh" title="실시간 시트 새로고침">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </div>
+      <div class="sidebar-actions">
+        <span id="syncCount" class="tabular">교사 0 · 프린터 0</span>
+        <button class="icon-btn" id="btnSettings" title="연동 설정">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <div class="main-scroll">
+
+      <!-- TAB 1: 교사 IP 자동설정 -->
+      <section class="tab-panel active" id="tab-ip">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">교사 IP 자동설정</h2>
+            <p class="page-subtitle">실시간 교사 IP 시트에서 배정된 주소를 조회하고 유선 LAN에 자동으로 적용합니다.</p>
+          </div>
+        </div>
+
+        <div class="ip-layout">
+          <div class="card teacher-list-card">
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="input has-icon" id="teacherSearch" placeholder="성함 또는 부서 검색 (띄어쓰기 무관)" />
+            </div>
+            <div class="teacher-list" id="teacherList">
+              <div class="empty-state">교사 명단을 불러오는 중입니다…</div>
+            </div>
+          </div>
+
+          <div class="card" id="teacherDetailCard">
+            <div id="teacherDetailEmpty" class="empty-state" style="padding: 80px 20px;">
+              왼쪽 목록에서 성함을 선택하면<br/>배정된 IP 정보와 본인 확인 화면이 표시됩니다.
+            </div>
+
+            <div id="teacherDetailBody" style="display:none;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                  <div style="font-size:20px; font-weight:700; letter-spacing:-0.025em;" id="selName">-</div>
+                  <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;" id="selDept">-</div>
+                </div>
+                <span class="badge badge-ok tabular" id="selIpBadge">10.45.9.-</span>
+              </div>
+
+              <div class="kv-grid">
+                <div class="kv-box">
+                  <div class="kv-label">배정 IP 주소</div>
+                  <div class="kv-value tabular" id="kvIp">-</div>
+                </div>
+                <div class="kv-box">
+                  <div class="kv-label">서브넷 마스크</div>
+                  <div class="kv-value tabular">255.255.255.0</div>
+                </div>
+                <div class="kv-box">
+                  <div class="kv-label">기본 게이트웨이</div>
+                  <div class="kv-value tabular">10.45.9.254</div>
+                </div>
+                <div class="kv-box">
+                  <div class="kv-label">기본 DNS 서버</div>
+                  <div class="kv-value tabular">210.220.163.82</div>
+                </div>
+              </div>
+
+              <div id="phoneRosterBanner" class="banner banner-amber" style="display:none;">
+                <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <div>
+                  <strong>연락처 명부 연동 대기 중 (2월 말 반영 예정)</strong>
+                  현재 시트에 <b>연락처(전화번호 뒷자리)</b> 열이 아직 등록되지 않아 본인 확인 후 IP 적용 기능이 대기 상태입니다. 시트에 <code>연락처</code> 열을 추가하거나 왼쪽 아래 <b>연동 설정</b>에서 Apps Script 주소를 연결하면 즉시 활성화됩니다.
+                </div>
+              </div>
+
+              <div id="phoneErrorBanner" class="banner banner-red" style="display:none;">
+                <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <div>
+                  <strong>본인 확인 실패</strong>
+                  <span id="phoneErrorText">입력하신 휴대전화 뒷자리 4자리가 교사 명부와 일치하지 않습니다.</span>
+                </div>
+              </div>
+
+              <div class="card-title" style="margin-top:4px;">본인 확인 (휴대전화 뒷자리 4자리)</div>
+              <p class="card-desc">다른 선생님의 IP로 오설정되는 것을 막기 위해 본인 확인 후 유선 LAN에 적용합니다. 미연결 어댑터의 IP 충돌도 자동 정리합니다.</p>
+
+              <div class="verify-row">
+                <input type="password" inputmode="numeric" maxlength="13" class="input phone-input tabular" id="phoneInput" placeholder="••••" />
+                <button class="btn btn-primary" id="btnApplyIp">IP 자동 적용</button>
+              </div>
+
+              <div class="result-log" id="ipResultLog"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 프린터 자동설정 -->
+      <section class="tab-panel" id="tab-printer">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">프린터 자동설정</h2>
+            <p class="page-subtitle">실시간 프린터 IP 시트와 연동되어 별도 인증 없이 1클릭으로 설치·포트 갱신을 진행합니다.</p>
+          </div>
+          <span class="badge badge-neutral tabular" id="printerTotalBadge">총 0대</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="pill-group" id="printerFilters">
+            <button class="seg-btn active" data-filter="all">전체</button>
+            <button class="seg-btn" data-filter="교무부">교무부</button>
+            <button class="seg-btn" data-filter="학년부">학년부</button>
+            <button class="seg-btn" data-filter="기타">기타 부서</button>
+          </div>
+          <div class="input-wrap" style="width: 240px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="input has-icon" id="printerSearch" placeholder="부서 또는 IP 검색" />
+          </div>
+        </div>
+
+        <div class="result-log" id="printerResultLog" style="margin-top:0; margin-bottom:14px;"></div>
+
+        <div class="printer-grid" id="printerGrid">
+          <div class="empty-state" style="grid-column: 1 / -1;">프린터 목록을 불러오는 중입니다…</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 전입·신규 교사 초기설정 -->
+      <section class="tab-panel" id="tab-newbie">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">전입·신규 교사 초기설정</h2>
+            <p class="page-subtitle">상명고 업무에 꼭 필요한 바탕화면 바로가기와 포털 링크, 기본 보안 준비 상태를 한 번에 확인합니다.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">학교 필수 바탕화면 바로가기 일괄 생성</div>
+          <p class="card-desc">아래 5종의 교사 필수 웹 사이트 바로가기를 Windows 바탕화면에 깔끔하게 생성합니다.</p>
+          <div class="shortcut-pills">
+            <span class="shortcut-pill">상명고 교사 지원 센터</span>
+            <span class="shortcut-pill">상명고 자산관리</span>
+            <span class="shortcut-pill">나이스 (NEIS)</span>
+            <span class="shortcut-pill">K-에듀파인</span>
+            <span class="shortcut-pill">상명고등학교 홈페이지</span>
+          </div>
+          <button class="btn btn-primary" id="btnCreateShortcuts">바탕화면 바로가기 5종 생성</button>
+          <div class="result-log" id="shortcutResultLog"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">교사 필수 웹 서비스 빠른 열기</div>
+          <p class="card-desc">기본 브라우저(Edge · Chrome)에서 바로 열립니다.</p>
+          <div class="ios-list">
+            <div class="ios-row">
+              <div>
+                <div class="ios-row-title">상명고 교사 지원 센터</div>
+                <div class="ios-row-sub">sm-teacher.vercel.app · 프로그램, FAQ, AS 접수</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-open-url="https://sm-teacher.vercel.app">열기</button>
+            </div>
+            <div class="ios-row">
+              <div>
+                <div class="ios-row-title">필수 프로그램 다운로드 목록</div>
+                <div class="ios-row-sub">SSL 인증서, 안랩 EPP, 쿨메신저, 컴시간 알리미</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-open-url="https://sm-teacher.vercel.app/programs">열기</button>
+            </div>
+            <div class="ios-row">
+              <div>
+                <div class="ios-row-title">전입·신규 교사 안내 가이드</div>
+                <div class="ios-row-sub">초기 PC 세팅 체크리스트 및 학교 이용 안내</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-open-url="https://sm-teacher.vercel.app/new-teacher">열기</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <div class="card-title">기본 보안 · 네트워크 준비 점검 (읽기 전용)</div>
+              <p class="card-desc" style="margin-bottom:0;">현재 PC의 연결 및 보안 상태를 확인만 하며, 화면 자동 잠금·절전 설정은 절대 변경하지 않습니다.</p>
+            </div>
+            <button class="btn btn-secondary" id="btnCheckReadiness">상태 점검</button>
+          </div>
+          <div class="result-log" id="readinessResultLog"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PC 자가진단 · 긴급복구 -->
+      <section class="tab-panel" id="tab-diag">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">PC 자가진단 · 긴급복구</h2>
+            <p class="page-subtitle">네트워크·IP 충돌·프린터 스풀러 상태를 실시간으로 점검하고 원클릭으로 복구합니다.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" id="btnCopyDiag" disabled>결과 복사</button>
+            <button class="btn btn-primary" id="btnRunDiag">전체 자가진단 실행</button>
+          </div>
+        </div>
+
+        <div class="diag-grid">
+          <div class="diag-card">
+            <div class="diag-top"><span class="diag-label">유선 · 무선 어댑터</span><span class="badge badge-neutral" id="dBadgeNic">대기</span></div>
+            <div class="diag-val" id="dValNic">-</div>
+            <div class="diag-sub" id="dSubNic">진단 실행 버튼을 눌러 확인하세요.</div>
+          </div>
+          <div class="diag-card">
+            <div class="diag-top"><span class="diag-label">현재 IP · DNS</span><span class="badge badge-neutral" id="dBadgeIp">대기</span></div>
+            <div class="diag-val tabular" id="dValIp">-</div>
+            <div class="diag-sub tabular" id="dSubIp">게이트웨이 및 DNS 확인</div>
+          </div>
+          <div class="diag-card">
+            <div class="diag-top"><span class="diag-label">학교 게이트웨이 응답</span><span class="badge badge-neutral" id="dBadgeGw">대기</span></div>
+            <div class="diag-val tabular" id="dValGw">-</div>
+            <div class="diag-sub tabular" id="dSubGw">10.45.9.254 핑 테스트</div>
+          </div>
+          <div class="diag-card">
+            <div class="diag-top"><span class="diag-label">외부 인터넷 연결</span><span class="badge badge-neutral" id="dBadgeNet">대기</span></div>
+            <div class="diag-val" id="dValNet">-</div>
+            <div class="diag-sub" id="dSubNet">DNS 질의 및 HTTPS 응답 확인</div>
+          </div>
+          <div class="diag-card">
+            <div class="diag-top"><span class="diag-label">IP 충돌 여부</span><span class="badge badge-neutral" id="dBadgeDup">대기</span></div>
+            <div class="diag-val" id="dValDup">-</div>
+            <div class="diag-sub" id="dSubDup">중복 IP 할당 여부 점검</div>
+          </div>
+          <div class="diag-card">
+            <div class="diag-top"><span class="diag-label">프린터 스풀러</span><span class="badge badge-neutral" id="dBadgeSpool">대기</span></div>
+            <div class="diag-val" id="dValSpool">-</div>
+            <div class="diag-sub" id="dSubSpool">서비스 동작 및 막힌 대기열 점검</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">긴급 복구 액션</div>
+          <p class="card-desc">인터넷이 갑자기 끊기거나 인쇄가 멈췄을 때 아래 복구 도구를 먼저 실행해 보세요.</p>
+          <div class="ios-list">
+            <div class="ios-row">
+              <div>
+                <div class="ios-row-title">DNS 캐시 초기화 &amp; 네트워크 갱신</div>
+                <div class="ios-row-sub">ipconfig /flushdns 및 DNS 클라이언트 캐시를 즉시 비웁니다.</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnFlushDns">실행</button>
+            </div>
+            <div class="ios-row">
+              <div>
+                <div class="ios-row-title">프린터 스풀러 재시작 &amp; 인쇄 대기열 비우기</div>
+                <div class="ios-row-sub">멈춘 인쇄 작업을 모두 정리하고 Spooler 서비스를 다시 시작합니다.</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnResetSpooler">실행</button>
+            </div>
+            <div class="ios-row">
+              <div>
+                <div class="ios-row-title">상명고 AS 접수 페이지 열기</div>
+                <div class="ios-row-sub">복구 후에도 문제가 이어지면 진단 결과를 복사해 AS를 접수해 주세요.</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-open-url="https://sm-teacher.vercel.app/as">AS 접수 열기</button>
+            </div>
+          </div>
+          <div class="result-log" id="fixResultLog"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Centered School Footer -->
+    <footer class="app-footer">
+      <div class="pw-badge-pill"><img src="data:image/png;base64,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" alt="" /><span>powered by <b>자연과학부</b></span></div>
+      <span class="credit-line">만든이: 장인균</span>
+    </footer>
+  </main>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title">실시간 시트 연동 설정</h3>
+      <button class="icon-btn" id="btnCloseSettings" title="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p style="font-size:12.8px; color:var(--text-secondary); line-height:1.55;">
+      기본적으로 상명고 구글 시트(<b>교사용 IP 보기</b>, <b>프린터 IP보기</b>)에서 실시간으로 목록을 불러옵니다.
+      2월 말 교사 연락처 명부 연동 시 시트에 <code>연락처</code> 열을 추가하거나, 전용 Apps Script 웹 앱 주소를 아래에 입력해 사용할 수 있습니다.
+    </p>
+    <div class="modal-field">
+      <label for="customApiUrl">사용자 지정 Apps Script / API 주소 (선택)</label>
+      <input type="url" class="input" id="customApiUrl" placeholder="비워 두면 기본 구글 시트 실시간 연동 사용" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="btnCancelSettings">취소</button>
+      <button class="btn btn-primary" id="btnSaveSettings">저장 후 새로고침</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const DEFAULT_TEACHER_CSV = 'https://docs.google.com/spreadsheets/d/1DrVUCuG4z7n_Oi8Cjc1HzGyWnj1NT3EgglTrSzSYdVo/gviz/tq?tqx=out:csv';
+  const DEFAULT_PRINTER_CSV = 'https://docs.google.com/spreadsheets/d/18D35_IAU-0enP1CWjM84lUH6nKfVFxgDk3609TfciGk/gviz/tq?tqx=out:csv';
+  const isNative = !!(window.chrome && window.chrome.webview);
+
+  let state = {
+    teachers: [],
+    printers: [],
+    hasPhoneColumn: false,
+    selectedTeacher: null,
+    printerFilter: 'all',
+    customApiUrl: '',
+    lastDiagReport: '',
+  };
+
+  // Native Bridge (request/response with id)
+  let reqSeq = 1;
+  const pending = new Map();
+
+  if (isNative) {
+    window.chrome.webview.addEventListener('message', (ev) => {
+      try {
+        const msg = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+        if (msg && msg.id && pending.has(msg.id)) {
+          const { resolve } = pending.get(msg.id);
+          pending.delete(msg.id);
+          resolve(msg);
+        }
+      } catch (e) {
+        console.error('Bridge message parse error:', e);
+      }
+    });
+  }
+
+  function callNative(action, payload = {}) {
+    if (!isNative) {
+      return Promise.resolve({ ok: false, error: '미리보기 환경(브라우저)에서는 Windows 시스템 명령을 실행하지 않습니다.' });
+    }
+    return new Promise((resolve) => {
+      const id = 'req_' + (reqSeq++);
+      pending.set(id, { resolve });
+      window.chrome.webview.postMessage(JSON.stringify({ id, action, payload }));
+    });
+  }
+
+  // Toast
+  let toastTimer = null;
+  function showToast(text) {
+    const el = document.getElementById('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  // CSV Parser (RFC 4180 compliant)
+  function parseCsv(text) {
+    const rows = [];
+    let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cell += ch; }
+      } else {
+        if (ch === '"') { inQuotes = true; }
+        else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(cell.trim());
+          if (row.some((c) => c !== '')) rows.push(row);
+          row = []; cell = '';
+        } else { cell += ch; }
+      }
+    }
+    if (cell !== '' || row.length) {
+      row.push(cell.trim());
+      if (row.some((c) => c !== '')) rows.push(row);
+    }
+    return rows;
+  }
+
+  function normalizeOctet(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^10\.45\.9\.\d{1,3}$/.test(s)) return s;
+    const m = s.match(/^\d{1,3}$/);
+    if (m) {
+      const n = Number(s);
+      if (n >= 1 && n <= 254) return '10.45.9.' + n;
+    }
+    return '';
+  }
+
+  function extractLast4(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    return digits.length >= 4 ? digits.slice(-4) : '';
+  }
+
+  function parseTeachersCsv(csvText) {
+    const rows = parseCsv(csvText);
+    if (rows.length < 2) return { teachers: [], hasPhoneColumn: false };
+    const headers = rows[0];
+    const idxDept = headers.findIndex((h) => /부서|소속|dept/i.test(h));
+    const idxName = headers.findIndex((h) => /이름|성명|교사|name/i.test(h));
+    const idxIp = headers.findIndex((h) => /ip|아이피/i.test(h));
+    const idxPhone = headers.findIndex((h) => /전화|연락|휴대|핸드폰|뒷자리|phone|tel/i.test(h));
+
+    const teachers = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const name = (r[idxName >= 0 ? idxName : 1] || '').trim();
+      const dept = (r[idxDept >= 0 ? idxDept : 0] || '').trim();
+      const ip = normalizeOctet(r[idxIp >= 0 ? idxIp : 2]);
+      const phoneLast4 = idxPhone >= 0 ? extractLast4(r[idxPhone]) : '';
+      if (name && ip) {
+        teachers.push({ name, dept: dept || '미지정', ip, phoneLast4 });
+      }
+    }
+    return { teachers, hasPhoneColumn: idxPhone >= 0 };
+  }
+
+  function parsePrintersCsv(csvText) {
+    const rows = parseCsv(csvText);
+    if (rows.length < 2) return [];
+    const headers = rows[0];
+    const idxDept = headers.findIndex((h) => /부서|위치|장소|이름|dept/i.test(h));
+    const idxIp = headers.findIndex((h) => /ip|아이피/i.test(h));
+    const rawItems = [];
+    const counts = {};
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const dept = (r[idxDept >= 0 ? idxDept : 0] || '').trim();
+      const ip = normalizeOctet(r[idxIp >= 0 ? idxIp : 1]);
+      if (dept && ip) {
+        counts[dept] = (counts[dept] || 0) + 1;
+        rawItems.push({ dept, ip });
+      }
+    }
+    const seen = {};
+    return rawItems.map((item) => {
+      seen[item.dept] = (seen[item.dept] || 0) + 1;
+      const label = counts[item.dept] > 1 ? item.dept + ' ' + seen[item.dept] : item.dept;
+      return { dept: item.dept, label, ip: item.ip };
+    });
+  }
+
+  async function fetchText(url) {
+    if (isNative) {
+      const res = await callNative('httpGet', { url });
+      if (!res.ok) throw new Error(res.error || '네트워크 요청 실패');
+      return res.body || '';
+    }
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.text();
+  }
+
+  async function loadLiveData() {
+    const dot = document.getElementById('syncDot');
+    const label = document.getElementById('syncLabel');
+    dot.className = 'status-dot loading';
+    label.textContent = '실시간 시트 불러오는 중…';
+
+    try {
+      if (state.customApiUrl) {
+        const txt = await fetchText(state.customApiUrl);
+        const json = JSON.parse(txt);
+        state.teachers = (json.teachers || []).map((t) => ({
+          name: String(t.name || '').trim(),
+          dept: String(t.dept || '미지정').trim(),
+          ip: normalizeOctet(t.ip),
+          phoneLast4: extractLast4(t.phoneLast4 || t.phone || ''),
+        })).filter((t) => t.name && t.ip);
+        state.hasPhoneColumn = !!json.hasPhoneColumn || state.teachers.some((t) => !!t.phoneLast4);
+        state.printers = (json.printers || []).map((p) => ({
+          dept: String(p.dept || '').trim(),
+          label: String(p.label || p.dept || '').trim(),
+          ip: normalizeOctet(p.ip),
+        })).filter((p) => p.label && p.ip);
+      } else {
+        const [tCsv, pCsv] = await Promise.all([
+          fetchText(DEFAULT_TEACHER_CSV),
+          fetchText(DEFAULT_PRINTER_CSV),
+        ]);
+        const parsedT = parseTeachersCsv(tCsv);
+        state.teachers = parsedT.teachers;
+        state.hasPhoneColumn = parsedT.hasPhoneColumn;
+        state.printers = parsePrintersCsv(pCsv);
+      }
+
+      dot.className = 'status-dot';
+      label.textContent = '실시간 시트 연동됨';
+      document.getElementById('syncCount').textContent =
+        '교사 ' + state.teachers.length + ' · 프린터 ' + state.printers.length;
+      renderTeacherList();
+      renderPrinterGrid();
+      if (state.teachers.length && !state.selectedTeacher) {
+        selectTeacher(state.teachers[0]);
+      }
+    } catch (err) {
+      dot.className = 'status-dot error';
+      label.textContent = '시트 연결 실패';
+      document.getElementById('teacherList').innerHTML =
+        '<div class="empty-state">실시간 시트를 불러오지 못했습니다.<br/>인터넷 연결 확인 후 새로고침해 주세요.</div>';
+      document.getElementById('printerGrid').innerHTML =
+        '<div class="empty-state" style="grid-column:1/-1;">프린터 시트를 불러오지 못했습니다.</div>';
+      showToast('시트 불러오기 실패: ' + (err.message || err));
+    }
+  }
+
+  // Tab Navigation
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Tab 1: Teacher List & Detail
+  function renderTeacherList() {
+    const q = document.getElementById('teacherSearch').value.replace(/\s+/g, '').toLowerCase();
+    const listEl = document.getElementById('teacherList');
+    const filtered = state.teachers.filter((t) => {
+      if (!q) return true;
+      return (t.name + t.dept + t.ip).replace(/\s+/g, '').toLowerCase().includes(q);
+    });
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="empty-state">검색 결과가 없습니다.</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    filtered.forEach((t) => {
+      const btn = document.createElement('button');
+      btn.className = 'teacher-row' + (state.selectedTeacher && state.selectedTeacher.ip === t.ip && state.selectedTeacher.name === t.name ? ' selected' : '');
+      btn.innerHTML =
+        '<div><div class="teacher-row-name"></div><div class="teacher-row-dept"></div></div>' +
+        '<span class="ip-chip tabular"></span>';
+      btn.querySelector('.teacher-row-name').textContent = t.name;
+      btn.querySelector('.teacher-row-dept').textContent = t.dept;
+      btn.querySelector('.ip-chip').textContent = t.ip;
+      btn.addEventListener('click', () => selectTeacher(t));
+      listEl.appendChild(btn);
+    });
+  }
+
+  function selectTeacher(t) {
+    state.selectedTeacher = t;
+    renderTeacherList();
+    document.getElementById('teacherDetailEmpty').style.display = 'none';
+    document.getElementById('teacherDetailBody').style.display = 'block';
+    document.getElementById('selName').textContent = t.name + ' 선생님';
+    document.getElementById('selDept').textContent = t.dept;
+    document.getElementById('selIpBadge').textContent = t.ip;
+    document.getElementById('kvIp').textContent = t.ip;
+    document.getElementById('phoneInput').value = '';
+    document.getElementById('phoneErrorBanner').style.display = 'none';
+    const logEl = document.getElementById('ipResultLog');
+    logEl.classList.remove('visible');
+
+    const hasTeacherPhone = !!(t.phoneLast4 && t.phoneLast4.length === 4);
+    const rosterBanner = document.getElementById('phoneRosterBanner');
+    const applyBtn = document.getElementById('btnApplyIp');
+    const phoneInput = document.getElementById('phoneInput');
+
+    if (!hasTeacherPhone) {
+      rosterBanner.style.display = 'flex';
+      phoneInput.disabled = true;
+      applyBtn.disabled = true;
+      applyBtn.textContent = '연락처 명부 연동 필요';
+    } else {
+      rosterBanner.style.display = 'none';
+      phoneInput.disabled = false;
+      applyBtn.disabled = false;
+      applyBtn.textContent = 'IP 자동 적용';
+    }
+  }
+
+  document.getElementById('teacherSearch').addEventListener('input', renderTeacherList);
+
+  document.getElementById('btnApplyIp').addEventListener('click', async () => {
+    const t = state.selectedTeacher;
+    if (!t) return;
+    const errBanner = document.getElementById('phoneErrorBanner');
+    const errText = document.getElementById('phoneErrorText');
+    errBanner.style.display = 'none';
+
+    const entered = extractLast4(document.getElementById('phoneInput').value);
+    if (entered.length !== 4) {
+      errText.textContent = '휴대전화 뒷자리 숫자 4자리를 정확히 입력해 주세요.';
+      errBanner.style.display = 'flex';
+      return;
+    }
+    if (!t.phoneLast4 || entered !== t.phoneLast4) {
+      errText.textContent = '입력하신 휴대전화 뒷자리 4자리가 교사 명부와 일치하지 않습니다. 확인 후 다시 입력해 주세요.';
+      errBanner.style.display = 'flex';
+      return;
+    }
+
+    const btn = document.getElementById('btnApplyIp');
+    const logEl = document.getElementById('ipResultLog');
+    btn.disabled = true;
+    btn.textContent = '유선 LAN 적용 중…';
+    logEl.textContent = '유선 네트워크 어댑터를 확인하고 IP(' + t.ip + ')를 설정하는 중입니다…';
+    logEl.classList.add('visible');
+
+    const res = await callNative('applyIp', {
+      ip: t.ip,
+      subnet: '255.255.255.0',
+      gateway: '10.45.9.254',
+      dns: '210.220.163.82',
+      teacherName: t.name,
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'IP 자동 적용';
+    if (res.ok) {
+      logEl.textContent = res.message || ('IP(' + t.ip + ') 적용이 완료되었습니다.');
+      showToast(t.ip + ' 설정 완료');
+    } else {
+      logEl.textContent = '오류: ' + (res.error || 'IP 적용에 실패했습니다.');
+      showToast('IP 적용 중 오류가 발생했습니다.');
+    }
+  });
+
+  // Tab 2: Printers
+  function renderPrinterGrid() {
+    const q = document.getElementById('printerSearch').value.replace(/\s+/g, '').toLowerCase();
+    const filter = state.printerFilter;
+    document.getElementById('printerTotalBadge').textContent = '총 ' + state.printers.length + '대';
+
+    const filtered = state.printers.filter((p) => {
+      if (filter === '교무부' && !p.dept.includes('교무부')) return false;
+      if (filter === '학년부' && !p.dept.includes('학년부')) return false;
+      if (filter === '기타' && (p.dept.includes('교무부') || p.dept.includes('학년부'))) return false;
+      if (q && !(p.label + p.dept + p.ip).replace(/\s+/g, '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const grid = document.getElementById('printerGrid');
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">조건에 맞는 프린터가 없습니다.</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    filtered.forEach((p) => {
+      const card = document.createElement('div');
+      card.className = 'printer-card';
+      card.innerHTML =
+        '<div class="printer-top">' +
+          '<div><div class="printer-name"></div><div class="printer-dept"></div></div>' +
+          '<span class="ip-chip tabular"></span>' +
+        '</div>' +
+        '<div class="printer-actions">' +
+          '<button class="btn btn-primary btn-sm btn-install" style="flex:1;">설치 · 포트 갱신</button>' +
+          '<button class="btn btn-secondary btn-sm btn-test">테스트 인쇄</button>' +
+        '</div>';
+      card.querySelector('.printer-name').textContent = p.label;
+      card.querySelector('.printer-dept').textContent = '상명고 ' + p.dept + ' 공용 프린터';
+      card.querySelector('.ip-chip').textContent = p.ip;
+
+      card.querySelector('.btn-install').addEventListener('click', async (ev) => {
+        const b = ev.currentTarget;
+        const logEl = document.getElementById('printerResultLog');
+        b.disabled = true; b.textContent = '설치 중…';
+        logEl.textContent = p.label + ' (' + p.ip + ') TCP/IP 포트 및 프린터를 설정하는 중입니다…';
+        logEl.classList.add('visible');
+        const res = await callNative('installPrinter', { name: '상명고 ' + p.label, ip: p.ip });
+        b.disabled = false; b.textContent = '설치 · 포트 갱신';
+        logEl.textContent = res.ok ? (res.message || '설치 완료') : ('오류: ' + (res.error || '실패'));
+        showToast(res.ok ? p.label + ' 설정 완료' : '프린터 설정 오류');
+      });
+
+      card.querySelector('.btn-test').addEventListener('click', async (ev) => {
+        const b = ev.currentTarget;
+        const logEl = document.getElementById('printerResultLog');
+        b.disabled = true; b.textContent = '전송 중…';
+        const res = await callNative('testPrinter', { name: '상명고 ' + p.label, ip: p.ip });
+        b.disabled = false; b.textContent = '테스트 인쇄';
+        logEl.textContent = res.ok ? (res.message || '테스트 페이지 전송 완료') : ('오류: ' + (res.error || '실패'));
+        logEl.classList.add('visible');
+        showToast(res.ok ? '테스트 페이지를 전송했습니다.' : '테스트 인쇄 실패');
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll('#printerFilters .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#printerFilters .seg-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.printerFilter = btn.dataset.filter;
+      renderPrinterGrid();
+    });
+  });
+  document.getElementById('printerSearch').addEventListener('input', renderPrinterGrid);
+
+  // Tab 3: New Teacher
+  document.getElementById('btnCreateShortcuts').addEventListener('click', async () => {
+    const btn = document.getElementById('btnCreateShortcuts');
+    const logEl = document.getElementById('shortcutResultLog');
+    btn.disabled = true; btn.textContent = '생성 중…';
+    const res = await callNative('createShortcuts');
+    btn.disabled = false; btn.textContent = '바탕화면 바로가기 5종 생성';
+    logEl.textContent = res.ok ? (res.message || '바로가기 5종을 바탕화면에 생성했습니다.') : ('오류: ' + (res.error || '실패'));
+    logEl.classList.add('visible');
+    showToast(res.ok ? '바탕화면 바로가기 생성 완료' : '바로가기 생성 실패');
+  });
+
+  document.getElementById('btnCheckReadiness').addEventListener('click', async () => {
+    const btn = document.getElementById('btnCheckReadiness');
+    const logEl = document.getElementById('readinessResultLog');
+    btn.disabled = true; btn.textContent = '점검 중…';
+    const res = await callNative('checkReadiness');
+    btn.disabled = false; btn.textContent = '상태 점검';
+    logEl.textContent = res.ok ? (res.message || '점검 완료') : ('오류: ' + (res.error || '실패'));
+    logEl.classList.add('visible');
+  });
+
+  document.querySelectorAll('[data-open-url]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const url = btn.dataset.openUrl;
+      if (isNative) callNative('openUrl', { url });
+      else window.open(url, '_blank');
+    });
+  });
+
+  // Tab 4: Diagnostics & Quick Fixes
+  function setDiagTile(prefix, status, val, sub) {
+    const b = document.getElementById('dBadge' + prefix);
+    b.className = 'badge ' + (status === 'ok' ? 'badge-ok' : status === 'warn' ? 'badge-warn' : status === 'err' ? 'badge-err' : 'badge-neutral');
+    b.textContent = status === 'ok' ? '정상' : status === 'warn' ? '주의' : status === 'err' ? '점검 필요' : '대기';
+    document.getElementById('dVal' + prefix).textContent = val || '-';
+    document.getElementById('dSub' + prefix).textContent = sub || '';
+  }
+
+  document.getElementById('btnRunDiag').addEventListener('click', async () => {
+    const btn = document.getElementById('btnRunDiag');
+    btn.disabled = true; btn.textContent = '진단 중…';
+    const res = await callNative('runDiagnostics');
+    btn.disabled = false; btn.textContent = '전체 자가진단 실행';
+    if (!res.ok) {
+      showToast(res.error || '진단 실행 실패');
+      return;
+    }
+    const d = res.data || {};
+    setDiagTile('Nic', d.nicStatus || 'warn', d.nicVal, d.nicSub);
+    setDiagTile('Ip', d.ipStatus || 'warn', d.ipVal, d.ipSub);
+    setDiagTile('Gw', d.gwStatus || 'warn', d.gwVal, d.gwSub);
+    setDiagTile('Net', d.netStatus || 'warn', d.netVal, d.netSub);
+    setDiagTile('Dup', d.dupStatus || 'ok', d.dupVal, d.dupSub);
+    setDiagTile('Spool', d.spoolStatus || 'warn', d.spoolVal, d.spoolSub);
+    state.lastDiagReport = res.report || '';
+    document.getElementById('btnCopyDiag').disabled = !state.lastDiagReport;
+    showToast('PC 자가진단이 완료되었습니다.');
+  });
+
+  document.getElementById('btnCopyDiag').addEventListener('click', async () => {
+    if (!state.lastDiagReport) return;
+    try {
+      await navigator.clipboard.writeText(state.lastDiagReport);
+      showToast('진단 결과를 클립보드에 복사했습니다.');
+    } catch {
+      await callNative('copyText', { text: state.lastDiagReport });
+      showToast('진단 결과를 클립보드에 복사했습니다.');
+    }
+  });
+
+  document.getElementById('btnFlushDns').addEventListener('click', async () => {
+    const logEl = document.getElementById('fixResultLog');
+    logEl.textContent = 'DNS 캐시를 초기화하는 중입니다…';
+    logEl.classList.add('visible');
+    const res = await callNative('flushDns');
+    logEl.textContent = res.ok ? (res.message || 'DNS 캐시 초기화 완료') : ('오류: ' + (res.error || '실패'));
+    showToast(res.ok ? 'DNS 캐시 초기화 완료' : '실행 실패');
+  });
+
+  document.getElementById('btnResetSpooler').addEventListener('click', async () => {
+    const logEl = document.getElementById('fixResultLog');
+    logEl.textContent = '프린터 스풀러를 재시작하고 대기열을 비우는 중입니다…';
+    logEl.classList.add('visible');
+    const res = await callNative('resetSpooler');
+    logEl.textContent = res.ok ? (res.message || '스풀러 재시작 완료') : ('오류: ' + (res.error || '실패'));
+    showToast(res.ok ? '스풀러 재시작 완료' : '실행 실패');
+  });
+
+  // Settings Modal
+  const modal = document.getElementById('settingsModal');
+  document.getElementById('btnSettings').addEventListener('click', () => {
+    document.getElementById('customApiUrl').value = state.customApiUrl || '';
+    modal.classList.add('open');
+  });
+  const closeModal = () => modal.classList.remove('open');
+  document.getElementById('btnCloseSettings').addEventListener('click', closeModal);
+  document.getElementById('btnCancelSettings').addEventListener('click', closeModal);
+  document.getElementById('btnSaveSettings').addEventListener('click', async () => {
+    state.customApiUrl = document.getElementById('customApiUrl').value.trim();
+    if (isNative) await callNative('saveConfig', { customApiUrl: state.customApiUrl });
+    closeModal();
+    showToast('연동 설정을 저장했습니다.');
+    loadLiveData();
+  });
+
+  document.getElementById('btnRefresh').addEventListener('click', loadLiveData);
+
+  // Init
+  (async () => {
+    if (isNative) {
+      const cfg = await callNative('loadConfig');
+      if (cfg && cfg.ok && cfg.customApiUrl) state.customApiUrl = cfg.customApiUrl;
+    }
+    loadLiveData();
+  })();
+})();
+</script>
+</body>
+</html>
